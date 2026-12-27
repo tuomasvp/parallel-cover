@@ -1,0 +1,37 @@
+Exact rational checks completed
+networks 91
+network/horizon pairs 364
+Poisson shift factor 455
+all suffixes to selected return 903
+augmented degrees 903
+averaged energy order 307
+common comparison scale 903
+conditioned covariance 903
+count monotonicity 1911
+counterexample F_m=2 5
+counterexample reset law 1
+exceptional mass at R=2 307
+geometric first visit 1765
+grounded precision 903
+h bounds 903
+hitting transform 1059
+horizon monotonicity 2184
+individual thinned prefix 200711
+lazy commute range 91
+log-energy edge identity 1059
+nonempty exceptional sets 101
+probabilities in [0,1] 2548
+reset Poisson equation 455
+reset diagonal 455
+reset hitting bounds 455
+resolvent energy 364
+resolvent mass 364
+resolvent symmetry 364
+single path Laplace recursion 455
+source 903
+start distribution 307
+stationary mean, iid uniform two 9
+two independent paths via masks 637
+two states 112
+zero-probability choices 57
+PASS

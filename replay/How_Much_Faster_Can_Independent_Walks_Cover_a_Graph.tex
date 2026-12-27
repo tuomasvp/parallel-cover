@@ -1,0 +1,840 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,xcolor,fancyhdr}
+\usepackage[margin=26mm,top=27mm,bottom=28mm,headheight=15pt]{geometry}
+\definecolor{sea}{HTML}{006766}
+\definecolor{ink}{HTML}{162E43}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,pdfauthor={Tuomas Peronvuo},pdftitle={How much faster can independent walks cover a graph?}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}TUOMAS PERONVUO\quad / \quad PROBABILITY}
+\fancyhead[R]{\small\sffamily\color{ink}Parallel cover times}
+\fancyfoot[L]{\footnotesize\sffamily\color{ink}Tuomas Peronvuo (Independent Researcher)\quad\textbullet\quad 26 December 2026}
+\fancyfoot[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\theoremstyle{definition}\newtheorem{rem}[thm]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathbb T}
+\newcommand{\N}{\mathbb N}
+\newcommand{\V}{\mathcal V}
+\newcommand{\D}{\mathcal D}
+\newcommand{\G}{\mathcal G}
+\newcommand{\A}{\mathcal A}
+\newcommand{\X}{\mathcal X}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\F}{\mathcal F}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\law}{\operatorname{Law}}
+\newcommand{\tv}{d_{\mathrm{TV}}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\poi}{\operatorname{Pois}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\K}{\mathcal K}
+\newcommand{\Id}{\mathrm{Id}}
+\setlength\parskip{2pt}
+\raggedbottom
+\allowdisplaybreaks[1]
+\emergencystretch=1.6em
+\begin{document}
+\thispagestyle{empty}
+\noindent{\color{sea}\sffamily\bfseries PROBABILITY AND MARKOV CHAINS \hfill 26 DECEMBER 2026}
+\par\vspace{7mm}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\en}{\mathcal E}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\covt}{t_{\mathrm{cov}}}
+\newcommand{\res}{R_{\mathrm{eff}}}
+
+
+\newcommand{\eff}{\mathsf D}
+\newcommand{\vct}{\boldsymbol x}
+\newcommand{\MI}{\mathsf M}
+\newcommand{\gf}{\mathsf G}
+\newcommand{\avg}{\mathsf A}
+\newcommand{\op}{\mathsf S}
+{\color{ink}\sffamily\bfseries\fontsize{23}{26}\selectfont
+How much faster can independent\\[2pt] walks cover a graph?\par}
+\vspace{3mm}
+{\sffamily\large\color{sea}Sharp universal bounds for finite reversible chains\par}
+\vspace{2mm}
+{\sffamily\normalsize\color{ink}\textbf{Tuomas Peronvuo}\quad{\color{sea}Independent Researcher}\par}
+\vspace{2.5mm}
+\noindent\textbf{Abstract.}
+Let $t_*$ be the worst expected cover time of a finite reversible chain on $n\ge2$ states. We give proofs that $k$ independent walks from a worst common start need at least $c\,t_*/k$ steps in expectation, and that from any starting tuple they need at most $C\,t_*/\log(1+k)$ for $k\le n$. These are the two speedup bounds conjectured by Alon, Avin, Kouck\'y, Kozma, Lotker and Tuttle. The first estimate follows by representing paths from a prescribed start inside a reversible excursion process and averaging the associated Gaussian fields over starts. The second uses an energy estimate for the logarithm of a hitting-time transform. For independent stationary starts we also prove a comparison across all walker counts and a two-sided estimate for the number of fixed-length paths needed at any prescribed confidence level. We determine up to universal factors the largest stationary cover time among regular graphs and among all connected simple graphs, for every number of walkers.
+
+\section{Statements and scope}
+Let $P$ be any irreducible reversible transition matrix on a finite set $V$ of size $n\ge2$, with invariant probability $\pi$. All times count discrete transitions. A walk visits its initial state at time zero. Periodicity, holding probabilities and nonuniform $\pi$ are allowed. For independent walks $X^1,\ldots,X^k$ write
+\[
+ C_k=\min\{t\ge0:\ \{X^i_s:1\le i\le k,\ 0\le s\le t\}=V\},
+ \qquad t_*=\covt(P)=\max_x\E_x C_1.
+\]
+Write $x^k=(x,\ldots,x)$. Distinguish the three expectations
+\[
+ w_k=\max_x\E_{x^k}C_k,\qquad
+ \widetilde w_k=\max_{\vct\in V^k}\E_{\vct} C_k,\qquad
+ u_k=\E_{\pi^{\otimes k}}C_k.
+\]
+All comparison constants below are positive and universal. Logs are natural.
+
+\begin{thm}[Worst starts]\label{th:main}
+For every $k\ge1$,
+\begin{equation}\label{eq:linear}
+ c\,t_*/k\ \le\ \sum_x\pi_x\E_{x^k}C_k\ \le\ w_k\ \le\ \widetilde w_k .
+\end{equation}
+For $1\le k\le n$,
+\begin{equation}\label{eq:log}
+ \widetilde w_k\le C\,t_*/\log(1+k).
+\end{equation}
+\end{thm}
+
+For simple random walk on a connected undirected graph, the speedup in \cite[Definition 2]{AA} is $t_*/w_k$. Thus Theorem~\ref{th:main} gives Conjectures 10 and 11 of the cited preprint, with their respective ranges of $k$. The clique and cycle examples in \cite{AA} show the two orders are attained. The proof also covers the tuple maximum used in \cite{HS}. The restriction on $k$ in \eqref{eq:log} matters. On a fixed nontrivial graph $w_k\ge1$ for every $k$, so a lower bound of order $\log k$ on speedup cannot extend to arbitrarily large $k$ with no change.
+
+In the average in \eqref{eq:linear} all $k$ walks share one random starting point. The following stronger estimate allows the number of walkers to depend on that point.
+\begin{thm}[Probability of an early cover]\label{th:early}
+For each integer $T\ge1$,
+\begin{equation}\label{eq:early}
+ t_* \sum_{x\in V}\pi_x\sup_{j\ge1}
+       \frac{\PP_{x^j}(C_j\le T)}{j}\ \le\ C T .
+\end{equation}
+\end{thm}
+\begin{proof}[Deduction of \eqref{eq:linear} from Theorem~\ref{th:early}]
+Put $A=\sum_x\pi_x\E_{x^k}C_k$. Since $A\ge1$, $T=\lceil 2A\rceil\le3A$. Markov's inequality for the mixture gives $\sum_x\pi_x\PP_{x^k}(C_k\le T)\ge1/2$. Taking $j=k$ in \eqref{eq:early} proves $t_*/(2k)\le CT$.
+\end{proof}
+
+Independently sampling every starting point from $\pi$ changes the question. Here $C_k$ can vanish, even with high probability. Let $N_m$ be the number of independent stationary trajectories required to cover $V$ when each contributes precisely $m$ observations, at times $0,\ldots,m-1$. Define
+\begin{equation}\label{eq:q}
+ \Pi(i,j)=\pi_j,\qquad Q_m=(1-1/m)P+\Pi/m,\qquad
+ F_m=\covt(Q_m),\qquad b_m=\max_y \E_\pi^{Q_m} T_y,
+\end{equation}
+where $T_y$ is the first hitting time of $y$, including time zero. Let $Q_\infty=P$, $F_\infty=t_*$, $b_\infty=b$.
+
+\begin{thm}[Independent stationary starts]\label{th:stat}
+Uniformly in all $1\le j\le k$ and all $1\le r\le m$,
+\begin{align}
+ k u_k&\le Cj u_j, \label{eq:ku}\\
+ m\,\E N_m&\asymp m+F_m,\qquad r\,\E N_r\le C m\,\E N_m,\label{eq:nm}\\
+ \E N_{1+\lceil u_k\rceil}&\le Ck.\label{eq:dual}
+\end{align}
+For $n\ge3$ and $0<\delta\le1/2$, the least integer $k$ giving $\PP(N_m>k)\le\delta$ satisfies
+\begin{equation}\label{eq:quant}
+ k_\delta(m)\asymp 1+\frac{F_m+b_m\log(1/\delta)}{m}.
+\end{equation}
+\end{thm}
+
+In the notation of \cite{HS}, $N_m=\tau_{m-1}$. Equation~\eqref{eq:ku} implies Conjecture 1.9 even without rounding the right-hand side. Equations~\eqref{eq:nm}--\eqref{eq:dual} give (1.4) and (1.6) of Conjecture 1.10. The upper bound of \cite[display (1.5)]{HS} requires a correction. For $P=\Pi$ on two equally likely states, $Q_m=P$ and $F_m=2$ for all $m$, whereas $m\E N_m\ge m$. The extra $m$ in \eqref{eq:nm} is necessary and sufficient. A singleton has $C_k=0$ and $N_m=1$ deterministically.
+
+Section~\ref{sec:graph} gives two further applications. For every common start on a connected simple graph we obtain a lower bound of order $(n/k)\log n$. Among regular graphs the cycle maximizes $u_k$ up to universal factors. For $1\le k\le n$ the maximum is of order $(n/k)^2\log^2(1+k)$, answering the order question in \cite[Section 6]{RSS}. For all connected simple graphs the maximum in this range is of order $n^3/k$. Theorems~\ref{th:regular} and~\ref{th:irregular} include the regimes $k>n$ and the effect of coverage at time zero.
+
+\paragraph{Relation to earlier bounds.}
+Els\"asser and Sauerwald \cite{ES} obtained an $O(k\log n)$ speedup bound on general graphs for $k\le n$. Hermon and Sousi \cite[Proposition 1.5]{HS} give linear speedup for the tuple maximum for $k\le t_*/(16t_{\rm mix})$, using the lazy mixing time. Theorem~\ref{th:early} removes any mixing-time restriction from the upper bound on speedup. The regular-graph question in \cite{RSS} concerns the dependence on $k$ in the logarithm when $k$ can be much smaller than a power of $n$.
+
+\paragraph{Dependence on prior results.}
+We use the cover-time theorem of Ding, Lee and Peres \cite{DLP}. The logarithmic estimate uses the stationary upper bound of Hermon and Sousi \cite[Theorem 1.2]{HS}. The stationary bound also follows from Sections~\ref{sec:stationary}--\ref{sec:counts} independently of the logarithmic estimate. The argument uses the geometric path truncation idea of \cite{HS} and keeps track of the failure probability. Sections~\ref{sec:network}--\ref{sec:average} prove Theorem~\ref{th:early} without a stationary-start estimate.
+
+\section{Networks and the Gaussian comparison}\label{sec:network}
+A connected network has symmetric nonnegative conductances $c_{ij}$, including possible loops, degrees $c_i=\sum_j c_{ij}$ and volume $W=\sum_i c_i$. The transition rule is $c_{ij}/c_i$. Its Laplacian $L$ has quadratic form
+\[
+ \en(f)=f^\top Lf=\tfrac12\sum_{i,j}c_{ij}(f_i-f_j)^2.
+\]
+In particular, for our base chain we take $c_{ij}=\pi_iP_{ij}$, $W=1$, $D=\diag(\pi)$ and $L=D(I-P)$. For any network use the convention
+\[
+ \res(i,j)=\sup_{\en(f)>0}\frac{(f_i-f_j)^2}{\en(f)},\qquad
+ \E_i T_j+\E_j T_i=W\res(i,j).
+\]
+The second identity is the commute-time formula. Loops count once in $c_i$.
+
+On functions modulo constants the energy form defines an inner product. Use the representative space $\HH$ of stationary-mean-zero functions and let $\xi$ be a standard Gaussian in this Hilbert space, with independent standard normal coordinates in an energy-orthonormal basis. Pinning by subtracting $\xi_o$ produces a Gaussian field $\eta$ whose precision on $V\setminus\{o\}$ is the principal minor of $L$. This follows by the linear change of coordinates in the density proportional to $\exp(-\en(f)/2)$. In particular $\E(\xi_i-\xi_j)^2=\res(i,j)$.
+
+For $\osc(f)=\max f-\min f$, the cover-time theorem \cite[Theorem 1.9]{DLP} gives
+\begin{equation}\label{eq:dlp}
+ \frac{\covt}{W}\asymp(\E\max_i\eta_i)^2
+ \asymp \E\osc(\xi)^2\asymp \E\max_i|\eta_i|^2 .
+\end{equation}
+Indeed, the expected oscillation equals $2\E\max\eta_i$ by symmetry. For each $i$, $\E\max\eta_j\ge\E(\eta_i)_+=\sqrt{\Var(\eta_i)/(2\pi)}$, where $\pi$ inside $2\pi$ is the circle constant. The Gaussian Poincar\'e inequality applied to the maximum bounds its variance by $\max_i\Var(\eta_i)$. Using the maximum of the field and the maximum of its negative gives all the second-moment comparisons in \eqref{eq:dlp}.
+
+We use the following elementary covariance order several times. If centered finite Gaussian vectors have covariance matrices $\Sigma_1\preceq\Sigma_2$, adding an independent centered Gaussian of covariance $\Sigma_2-\Sigma_1$ realizes the second law from the first. Jensen's inequality then orders the expectations of any convex function, including squared oscillation and the squared maximum absolute value. In particular, for a self-adjoint operator $S$ on $\HH$,
+\begin{equation}\label{eq:operator}
+ aI\preceq S\preceq b'I,\quad a\ge0
+ \quad\Longrightarrow\quad
+ a^2\E\osc(\xi)^2\le\E\osc(S\xi)^2\le (b')^2\E\osc(\xi)^2.
+\end{equation}
+This holds in energy coordinates since $S\xi$ has covariance $S^2$ there.
+
+\begin{lem}[Excursions from a root]\label{lem:exc}
+In a network rooted at $o$, take a Poisson number of independent excursions from $o$ through the next return to $o$, with mean $u c_o$. If their union covers the network with probability at least $\delta>0$, then
+\[
+ \covt/W\le 2u/\delta,\qquad \E\max_i|\eta_i|^2\lesssim u/\delta
+\]
+for the field pinned at $o$.
+\end{lem}
+\begin{proof}
+A batch has expected duration $uW$ by the mean return-time identity. Starting at $o$, concatenate independent batches up to and including the first successful one. Their total expected duration is at most $uW/\delta$, since inclusion of each batch depends only on the preceding ones. Concatenation gives the original walk up to the stopping rule.
+
+For $y\ne o$, write $p=\PP_o(T_y<T_o^+)$. The expected number of excursions needed to visit $y$ and finish the visiting excursion is $1/p$. The expected time is both $W/(c_o p)$ and the commute time $W\res(o,y)$, by the strong Markov property. Hence the mean number of excursions in one batch that hit $y$ is $u/\res(o,y)$. This is at least the probability of hitting $y$, hence at least $\delta$. Thus $\E_y T_o\le Wu/\delta$. Going first to $o$ proves the cover bound from every start. Now apply \eqref{eq:dlp}.
+\end{proof}
+
+\section{Embedding walks from one prescribed start}\label{sec:tilt}
+Fix $T\ge1$ and put $\lambda=1/T$. Let $e_x$ be a coordinate vector. Define
+\begin{equation}\label{eq:g}
+ g_x=\lambda(L+\lambda D)^{-1}e_x,\qquad
+ K=\lambda(I-P+\lambda I)^{-1}.
+\end{equation}
+The matrix $K$ is stochastic, by the geometric series, and reversible. Symmetry gives $K(x,i)=\pi_i g_x(i)$. In particular $g_x(i)>0$ and
+\begin{align}
+ \sum_x\pi_x g_x(i)&=1,\label{eq:mass}\\
+ \lambda\sum_{x,i}\pi_x\pi_i g_x(i)(f_i-f_x)^2&\le2\en(f).\label{eq:energy}
+\end{align}
+For the latter, the left side equals $2\lambda\ip{f}{(I-K)f}_\pi$. On an eigenvector of $I-P$ with eigenvalue $z$ the multiplier of $\lambda(I-K)$ is $\lambda z/(\lambda+z)\le z$.
+
+\subsection{A reversible network with an adjustable source}
+We want excursions to contain many walks from $x$, but we also need the Gaussian field of the modified network to retain information about the original field. Take any $a>0$. All quantities in this subsection depend on $x$ and $a$. Set
+\begin{equation}\label{eq:local}
+ v_i=\lambda\min\{1,a g_x(i)\},\qquad B=L+D\diag(v),\qquad
+ h=\1+a\lambda B^{-1}e_x,\qquad s=Bh=Dv+a\lambda e_x .
+\end{equation}
+The matrix $B$ is positive definite with nonnegative inverse. Indeed, if $Bf\ge0$ a negative minimum of $f$ makes the corresponding entry of $Bf$ negative. We claim
+\begin{equation}\label{eq:hbound}
+ 1\le h_i\le 2+a g_x(i).
+\end{equation}
+For $g=g_x$ one has
+\[
+ B(g+\1/a)=\lambda e_x+D\big(\diag(v)(g+\1/a)-\lambda g\big)
+ \ \ge\ \lambda e_x.
+\]
+At $ag_i\le1$ the term $v_i/a$ already equals $\lambda g_i$, and at $ag_i\ge1$ one has $v_i=\lambda$. Apply $B^{-1}$ and use \eqref{eq:local}.
+
+Adjoin a vertex $o$ and set $H=\diag(h)$. Define symmetric conductances
+\begin{equation}\label{eq:conductance}
+ \widehat c_{ij}=h_i h_j\pi_i P_{ij},\qquad
+ \widehat c_{oi}=h_i s_i,\qquad \widehat c_{oo}=0
+ \qquad (i,j\in V).
+\end{equation}
+Since $s_i=\pi_i((1+v_i)h_i-(Ph)_i)$, the degree at $i$ is $h_i^2\pi_i(1+v_i)$. Thus the grounded Laplacian off $o$ is $HBH$. The transformation by $h$ has a second useful feature. All interior factors of $h$ cancel in the probability of a complete excursion.
+
+\begin{lem}[Selecting prescribed paths]\label{lem:select}
+From a Poisson batch of mean $u\widehat c_o$ excursions in \eqref{eq:conductance}, one can select prefixes of interior paths whose law is a Poisson number of independent $T$-step $P$-walks from $x$, of mean
+\[
+ u a\lambda(1+\lambda)^{-T}.
+\]
+\end{lem}
+\begin{proof}
+For a specified string $i_0,\ldots,i_\ell$ between consecutive visits to $o$ the expected count in the batch is
+\begin{equation}\label{eq:intensity}
+ u\,s_{i_0}\left(\prod_{r=0}^{\ell-1}
+ \frac{P_{i_r i_{r+1}}}{1+v_{i_r}}\right)
+ \frac{s_{i_\ell}}{\pi_{i_\ell}(1+v_{i_\ell})}.
+\end{equation}
+Indeed, the departure intensity is $u h_{i_0}s_{i_0}$, the interior factors are $h_j P_{ij}/(h_i(1+v_i))$, and the return factor is $s_i/(h_i\pi_i(1+v_i))$. This also covers $\ell=0$.
+
+Split the initial and final factors $s_i$ separately into $\pi_i v_i+a\lambda\1_{\{i=x\}}$. Keep the $a\lambda$ part on departure and the $\pi_i v_i$ part on return. This is independent thinning using the corresponding two fractions, including when both endpoints coincide. The intensity left in \eqref{eq:intensity} is
+\[
+ u a\lambda\,\1_{\{i_0=x\}}\left(\prod_{r<\ell}
+ \frac{P_{i_r i_{r+1}}}{1+v_{i_r}}\right)\frac{v_{i_\ell}}{1+v_{i_\ell}}.
+\]
+It describes a walk started at $x$ killed before each next transition with probability $v_i/(1+v_i)$ at state $i$. It eventually dies since $\min_i v_i>0$.
+
+Keep paths that make $T$ transitions. For a given prefix the survival factor relative to the ordinary walk equals $\prod_{r<T}(1+v_{i_r})^{-1}\ge(1+\lambda)^{-T}$. Thin again with probability $(1+\lambda)^{-T}\prod_{r<T}(1+v_{i_r})$. The Poisson marking rule now gives the asserted intensity and independent path law.
+\end{proof}
+
+\begin{cor}\label{cor:pinned}
+Let $p=\PP_{x^k}(C_k\le T)>0$. For the field $\widehat\eta$ of \eqref{eq:conductance} pinned at $o$,
+\begin{equation}\label{eq:pinned}
+ \E\max_i|\widehat\eta_i|^2\lesssim \frac{kT}{ap}.
+\end{equation}
+\end{cor}
+\begin{proof}
+Choose $u=4e kT/a$. Lemma~\ref{lem:select} gives mean at least $4k$. The probability of at least $k$ selected walks is at least $1/2$ by the Poisson lower-tail bound. Conditional on the count, the first $k$ in random order cover with probability $p$. All their visits are present in the batch, whose chance of covering the augmented network is at least $p/2$. Apply Lemma~\ref{lem:exc}.
+\end{proof}
+
+\section{Averaging over starting points}\label{sec:average}
+\begin{proof}[Proof of Theorem~\ref{th:early}]
+For each $x$ choose an arbitrary integer $k_x\ge1$ and put
+\[
+ p_x=\PP_{x^{k_x}}(C_{k_x}\le T),\qquad
+ q=\sum_x\frac{\pi_x p_x}{k_x}.
+\]
+Assume $q>0$, as otherwise the required estimate for these choices holds trivially. On $J=\{x:p_x>0\}$ define a probability and a weight
+\begin{equation}\label{eq:sigma}
+ \sigma_x=\frac{\pi_x p_x}{k_x q},\qquad
+ a_x=\frac{\pi_x}{\sigma_x}=\frac{k_x q}{p_x}.
+\end{equation}
+Run the construction of Section~\ref{sec:tilt} for each $x\in J$ with $a=a_x$, writing $v^{(x)},B_x,h^{(x)},H_x$ for its objects. The bound \eqref{eq:pinned} is now uniform, of order $T/q$.
+
+\paragraph{Comparing energies.}
+On the \emph{same} space $\HH$ for every $x$ define the positive self-adjoint operator $A_x$ in the energy inner product by
+\begin{equation}\label{eq:Ax}
+ \ip{f}{A_x f}_{\HH}=\en(f)+\sum_i\pi_i v^{(x)}_i(f_i-f_x)^2 .
+\end{equation}
+We have
+\begin{equation}\label{eq:A}
+ A_x\succeq I,\qquad \sum_{x\in J}\sigma_x A_x\preceq3I .
+\end{equation}
+In fact $v^{(x)}_i\le\lambda a_xg_x(i)$ and $\sigma_x a_x=\pi_x$, so the average additional energy is at most \eqref{eq:energy}. Discarding $x\notin J$ only decreases the sum of nonnegative terms.
+
+Put $S_x=A_x^{-1/2}$ and $S=\sum_{x\in J}\sigma_x S_x$. Then
+\begin{equation}\label{eq:S}
+ 0\preceq S_x\preceq I,\qquad S\succeq I/\sqrt3 .
+\end{equation}
+For a unit vector $f$ take the mixture with weights $\sigma_x$ of the spectral measures of $A_x$ at $f$. Its mean is at most $3$. Jensen's inequality for $z^{-1/2}$ gives $\ip{f}{S f}_{\HH}\ge1/\sqrt3$. This argument allows the operators to have different eigenbases.
+
+\paragraph{Coupling the fields.}
+Use a single standard Gaussian $\xi$ on $\HH$ and form
+\[
+ Y_x(i)=(S_x\xi)_i-(S_x\xi)_x,\qquad M^2=\E\osc(\xi)^2.
+\]
+We have $\E\norm{Y_x}_\infty^2\le M^2$ by \eqref{eq:operator}. A better bound holds on a set depending on $x$. To see this, the law of $Y_x$ is the law of $H_x\widehat\eta$ conditioned to be zero at $x$, where $\widehat\eta$ is pinned at $o$ in the network indexed by $x$. Indeed $H_x\widehat\eta$ has precision $B_x$. Conditioning at $x$ restricts the quadratic form to $z_x=0$. The linear bijection $f\mapsto z=f-f_x\1$ from $\HH$ to that hyperplane satisfies
+\[
+ z^\top B_x z=\ip{f}{A_x f}_{\HH}.
+\]
+The right side is exactly the precision form of $S_x\xi$ in energy coordinates. The change of variables has constant Jacobian. This proves the claimed equality of Gaussian laws.
+
+For a fixed $R>1$ set $G_x=\{i:a_xg_x(i)\le R\}$. Conditioning a Gaussian coordinate to zero subtracts a positive semidefinite matrix from the covariance. By the convex comparison, \eqref{eq:hbound} and \eqref{eq:pinned},
+\begin{equation}\label{eq:good}
+ \E\max_{i\in G_x}|Y_x(i)|^2
+ \le (2+R)^2 \E\max_i|\widehat\eta_i|^2
+ \ \lesssim\ (2+R)^2 T/q .
+\end{equation}
+An empty maximum of absolute values is taken as zero.
+
+\paragraph{Removing the exceptional sets.}
+For each fixed $i$, \eqref{eq:mass} implies
+\[
+ \sum_{x\in J:i\notin G_x}\sigma_x\le
+ \frac1R\sum_{x\in J}\pi_xg_x(i)\le\frac1R.
+\]
+Thus for every realization, simultaneously for all $i$,
+\begin{equation}\label{eq:bad}
+ \max_i\left|\sum_{x\in J:i\notin G_x}\sigma_x Y_x(i)\right|
+ \le R^{-1/2}\left(\sum_{x\in J}\sigma_x\norm{Y_x}_\infty^2\right)^{1/2}.
+\end{equation}
+This is Cauchy--Schwarz in the starting point. It costs no factor depending on $n$. The right side has $L^2$ norm at most $M/\sqrt R$. For the terms with $i\in G_x$ the analogous left side has $L^2$ norm at most $C(2+R)\sqrt{T/q}$ by the triangle inequality and \eqref{eq:good}.
+
+The vector $\sum_{x\in J}\sigma_xY_x$ differs from $S\xi$ by a random constant vector. By \eqref{eq:operator}, \eqref{eq:S} and the preceding two bounds,
+\[
+ M/\sqrt3\le\big(\E\osc(S\xi)^2\big)^{1/2}
+ \le 2C(2+R)\sqrt{T/q}+2M/\sqrt R .
+\]
+Take $R=100$ and absorb the last term. We obtain $q M^2\lesssim T$, so $q t_*\lesssim T$ by \eqref{eq:dlp}. The choices $k_x$ were independent and arbitrary. Taking their suprema on the finite set of starts proves \eqref{eq:early}.
+\end{proof}
+
+\section{A lower bound on speedup from any tuple}\label{sec:log}
+The main point is to create enough stationary walks in time of order the commute diameter divided by $\log k$. Waiting for a conventional mixing-time estimate for each walk can cost too much.
+
+Let $P_{\rm L}=(I+P)/2$ be the lazy chain and let $\rho$ be its maximum commute time. Its worst expected cover time is $2t_*$ by independent geometric holding times. Thus $\rho\le4t_*$. Also $\rho\ge n$ since the mean return time at a least-mass point is at least $n$ and a commute from that point to another and back takes at least the first return time. In this section the conductances and energy are those of $P_{\rm L}$ with volume one.
+
+\begin{lem}[Hitting and minorization]\label{lem:minor}
+For every integer $r$ with $4\sqrt{\rho}\le r\le \rho$ and all $x,y$,
+\begin{equation}\label{eq:minor}
+ P_{\rm L}^r(x,y)\ge\pi_y\PP_x^{P_{\rm L}}(T_y\le r)
+ \ \ge\ \tfrac12\pi_y\exp(-4\rho/r).
+\end{equation}
+\end{lem}
+\begin{proof}
+Fix $y$ and for $\lambda>0$ put $f_i=\E_i^{P_{\rm L}}(1+\lambda)^{-T_y}$. Then $f_y=1$, $0<f_i\le1$, and $(P_{\rm L}f)_i=(1+\lambda)f_i$ off $y$. For $a,b'>0$, $(\log a-\log b')^2\le(a-b')^2/(ab')$, by $|\sinh z|\ge |z|$. Consequently
+\begin{align}
+ \en_{\rm L}(\log f)
+ &\le\sum_{i<j}c_{ij}\frac{(f_i-f_j)^2}{f_i f_j}
+ =\sum_i\pi_i\frac{(P_{\rm L}f)_i-f_i}{f_i}\le\lambda .
+ \label{eq:logenergy}
+\end{align}
+Here the term at $y$ is nonpositive. The resistance inequality applied to $\log f$ gives $f_x\ge\exp(-\sqrt{\lambda\rho})$. Choose $\lambda=16\rho/r^2\le1$. Splitting the transform according to whether $T_y\le r$ yields
+\[
+ \PP_x^{P_{\rm L}}(T_y\le r)\ge f_x-(1+\lambda)^{-r}
+ \ge e^{-4\rho/r}-e^{-8\rho/r}\ge\tfrac12 e^{-4\rho/r}.
+\]
+The second inequality uses $\log(1+\lambda)\ge\lambda/2$. Since $P_{\rm L}$ has nonnegative eigenvalues, $P_{\rm L}^s(y,y)\ge\pi_y$ at every integer lag $s\ge0$. Use the strong Markov property at $T_y$ to conclude.
+\end{proof}
+
+\begin{prop}\label{prop:all}
+For all $k\ge1$,
+\begin{equation}\label{eq:allk}
+ \widetilde w_k\lesssim
+ \sqrt{\rho}+\frac{\rho}{\log(1+k)}+\frac{t_*}{\sqrt k}.
+\end{equation}
+\end{prop}
+\begin{proof}
+Use independent lazy versions of the walks. Each original trajectory contains all visits of its lazy version up to the same time, by deleting inserted holds. Bounded $k$ is covered by one walk. For $k$ larger than a fixed universal constant and $\rho\ge64$, use
+\[
+ r=\left\lceil\max\{4\sqrt{\rho},16\rho/\log k\}\right\rceil .
+\]
+Then $r\le\rho$ and \eqref{eq:minor} gives $P_{\rm L}^r(x,\cdot)\ge\alpha\pi$ with $\alpha=k^{-1/4}/2$. If $\rho<64$ take $r=\lceil 2\rho\rceil$ instead. Markov's inequality at $T_y$ and the same diagonal lower bound give the minorization even with $\alpha=1/2$.
+
+For each walk independently, sample its location at time $r$ from $\pi$ on a Bernoulli success of probability $\alpha$, and from the residual probability on failure. The first $r$ steps can be filled in by conditional bridges. With probability at least $3/4$ at least $\ell=\lfloor\sqrt k\rfloor$ trials succeed, by the binomial lower-tail estimate. Conditional on the success indicators, the first $\ell$ successful walks are now independent stationary lazy walks. By \cite[Theorem 1.2]{HS} their expected further cover time, ignoring all earlier visits, is at most $C\lceil 2t_*/\ell\rceil$. Alternatively, apply \eqref{eq:ku} below with $j=1$ to the lazy chain.
+
+Allowing four times this expectation bound gives a probability at least $(3/4)^2>1/2$ of covering. The estimate holds uniformly for the tuple at the beginning of any such block. Repeating blocks and using the Markov property gives \eqref{eq:allk}.
+\end{proof}
+
+\begin{proof}[Conclusion of Theorem~\ref{th:main}]
+If $k\le n$, then $\log(1+k)\lesssim\sqrt{k}\le\sqrt{\rho}$ and $\rho\le4t_*$. All terms in \eqref{eq:allk} are at most a constant times $t_*/\log(1+k)$. This proves \eqref{eq:log}. The other assertion followed from Theorem~\ref{th:early}.
+\end{proof}
+
+\section{Stationary walks at a fixed horizon}\label{sec:stationary}
+We now prove Theorem~\ref{th:stat} without using either of the worst-start theorems. For integers $k,m\ge1$ write
+\begin{equation}\label{eq:p}
+ p_k(m)=\PP_{\pi^{\otimes k}}(C_k\ge m)=\PP(N_m>k),\qquad
+ u_k=\sum_{m\ge1}p_k(m).
+\end{equation}
+The distinction between $m$ observations and $m$ steps is essential in the sum.
+
+\subsection{Comparison of reset chains}\label{sec:reset}
+Recall \eqref{eq:q}. For a general irreducible reversible matrix $A$ with stationary probability $\pi$, let $Z_A$ be zero on constants and equal to $(I-A)^{-1}$ on mean-zero functions in $L^2(\pi)$. Write $z_A(i,j)=Z_A(i,j)/\pi_j$ for its symmetric kernel with respect to $\pi$. The identity $(I-A)Z_A=I-\Pi$ and the hitting-time equations give
+\begin{equation}\label{eq:hit}
+ \E_i^A T_y=z_A(y,y)-z_A(i,y),\qquad
+ \E_\pi^A T_y=z_A(y,y).
+\end{equation}
+In fact the first expression vanishes at $y$ and its image under $I-A$ is one off $y$. Averaging over $y$ with weights $\pi_y$ gives $\tr Z_A$ for every $i$. Therefore
+\begin{equation}\label{eq:b}
+ \tr Z_A\le b(A):=\max_y\E_\pi^A T_y,\qquad
+ \max_{i,y}\E_i^A T_y\le2b(A).
+\end{equation}
+For the latter, go first to a point sampled independently from $\pi$ and then to $y$. In particular $b=b(P)\ge(n-1)/2\ge1/2$ since the nonzero eigenvalues of $I-P$ are at most two.
+
+For $1\le r\le m\le\infty$ we will use
+\begin{equation}\label{eq:compare}
+ F_r\lesssim F_m,\qquad b_r\le2b_m,\qquad
+ \frac{b}{1+b/m}\le b_m\le2b .
+\end{equation}
+Here and below $1/\infty=0$. On a nonconstant eigenvector of $I-P$ with eigenvalue $z>0$, $I-Q_m$ has eigenvalue $d_m(z)=1/m+(1-1/m)z$. Since $z\le2$, $d_r(z)\ge d_m(z)/2$. Inversion gives $Z_{Q_r}\preceq2Z_{Q_m}$. This implies the comparison of diagonals in \eqref{eq:hit}. These kernels are also the covariances of the stationary-mean-zero Gaussian fields for the networks with degrees $\pi$, by the energy density. Hence \eqref{eq:dlp} and covariance order compare $F_r$ and $F_m$. Finally $1/z\le\tr Z_P\le b$, giving $d_m(z)\le z(1+b/m)$ and the stated lower bound. If the shorter chain uses the lazy base $P_{\rm L}$, the same arguments give
+\begin{equation}\label{eq:lazy}
+ F_r(P_{\rm L})\lesssim F_m(P),\qquad b_r(P_{\rm L})\le4b_m(P),
+\end{equation}
+since $d_r(z/2)\ge d_r(z)/2$.
+
+For finite $m$ define the matrix
+\begin{equation}\label{eq:Gm}
+ G_m(i,j)=\frac{1}{\pi_j}\sum_{\ell=0}^\infty(1-1/m)^\ell P^\ell(i,j)
+ =m+z_{Q_m}(i,j).
+\end{equation}
+The identity follows by separating the constants. In particular $G_m$ is positive definite, $G_m(j,j)=m+\E_\pi^{Q_m} T_j$, and for $\eta\sim N(0,G_m)$,
+\begin{equation}\label{eq:maxeta}
+ \max_i\Var(\eta_i)=m+b_m,\qquad
+ \E\norm{\eta}_\infty\lesssim\sqrt{m+F_m}.
+\end{equation}
+Indeed, one adds an independent constant of variance $m$ to the mean-zero field and applies \eqref{eq:dlp}.
+
+\subsection{Failure probabilities}
+\begin{thm}\label{th:failure}
+There are absolute constants $A,C,c>0$ such that
+\begin{align}
+ p_k(m)\le1/2&\quad\Longrightarrow\quad F_m\le C km,\label{eq:nec}\\
+ km\ge A F_m&\quad\Longrightarrow\quad
+ p_k(m)\le C\exp(-c km/b_m).\label{eq:upper}
+\end{align}
+For $n\ge3$, every $k,m\ge1$ also satisfy
+\begin{equation}\label{eq:lower}
+ p_k(m)\ge\exp(-C km/b_m).
+\end{equation}
+\end{thm}
+
+\begin{proof}[Proof of \eqref{eq:nec}]
+From any start of $Q_m$, wait for its first reset to $\pi$, costing $m$ steps in expectation. After this, take successive runs from each reset up to but excluding the next reset. The observation counts are independent geometric variables on $\{1,2,\ldots\}$ of mean $m$, independent of the underlying independent stationary $P$ trajectories. A run has at least $m$ observations with probability at least $e^{-1}$, including the case $m=1$. Take groups of $k$ such qualifying runs, using only the first $m$ observations of each. Each group covers with probability at least $1/2$, independently of the lengths and previous groups. Thus the expected number of runs examined is at most $2ek$. Wald's identity for the full runs, including the reset after the final run, gives $F_m\le m+2ekm$. To see why the identity applies, the decision to begin each run uses only finished runs.
+\end{proof}
+
+\begin{lem}[Upper bound with an extra horizon term]\label{lem:geom}
+For a sufficiently large absolute $A_0$,
+\begin{equation}\label{eq:geom}
+ km\ge A_0(m+F_m)
+ \quad\Longrightarrow\quad p_k(m)\le C\exp\big(-c km/(m+b_m)\big).
+\end{equation}
+\end{lem}
+\begin{proof}
+Put $r=\max(1,\lfloor m/8\rfloor)$, so $m/16\le r\le m$. Take a Poisson number of mean $k/2$ of independent stationary $P$ trajectories, each stopped after an independent geometric number of observations of mean $r$. Attach an independent exponential mark of mean one to each observation. For each vertex $i$ let $Z_i$ be the sum of its marks divided by $\pi_i$. Put $U=kr/2$.
+
+For an independent Gaussian $\eta$ with covariance $G_r$ and mean zero we have, with squares taken coordinatewise,
+\begin{equation}\label{eq:shift}
+ Z+\tfrac12\eta^2\ \stackrel{\rm law}{=}\ \tfrac12(\eta+\sqrt{2U}\,\1)^2 .
+\end{equation}
+Here is a direct proof. For nonnegative Laplace parameters $d_i$ let $J=\diag(d_i)$ and let $v_i$ be the transform for a single trajectory started at $i$. With $\theta=1-1/r$, conditioning on the first observation gives
+\[
+ (1+d_i/\pi_i)v_i=1/r+\theta(Pv)_i .
+\]
+Thus $v=(I+G_r J)^{-1}\1$ and $1-\pi^\top v=r\1^\top Jv$, where probabilities are column vectors in this display. Poisson summation gives $\E e^{-\sum_i d_i Z_i}=\exp(-U\1^\top Jv)$. Completing the square in the Gaussian integral gives the same exponential factor times $\det(I+G_r J)^{-1/2}$ for the right side of \eqref{eq:shift}. This determinant factor is the transform of $\eta^2/2$, proving the identity.
+
+By \eqref{eq:compare} and \eqref{eq:maxeta}, increasing $A_0$ ensures $\E\norm{\eta}_\infty\le\sqrt U/20$. Gaussian concentration for Lipschitz functions, applied to the maximum absolute coordinate with Lipschitz constant $\sqrt{r+b_r}$ in standard normal coordinates, gives
+\begin{equation}\label{eq:tail}
+ \PP(\norm{\eta}_\infty>\sqrt U/10)\le C\exp(-cU/(r+b_r)).
+\end{equation}
+In \eqref{eq:shift}, on the right, all coordinates exceed $3U/4$ if $\norm{\eta}_\infty\le\sqrt U/10$. On the left the added squares are at most $U/200$ on the corresponding event. Using the equality in distribution and a union bound, the probability that $\min_i Z_i<U/2$ is at most twice the bound in \eqref{eq:tail}.
+
+Consider only observations beyond the first $m$ of each path. Their occupation vector $Z'$ has the same construction with Poisson mean multiplied by $\theta^m$, by stationarity and the memoryless property. If $r=1$ the vector is zero, and otherwise $\theta^m\le e^{-8}$. Applying \eqref{eq:shift} with $U'=\theta^m U$ and using
+\[
+ \tfrac12(\sqrt{2U'}+\sqrt U/10)^2<U/4
+\]
+shows that $\max_i Z'_i\le U/4$ except with probability at most the bound in \eqref{eq:tail}. This comparison uses positivity of the added squares on the left. No independence of $Z'$ and $Z$ is required.
+
+Consequently the truncated paths cover except with probability $C\exp(-cU/(r+b_r))$. The Poisson count exceeds $k$ with probability at most $\exp(-c'k)$. Use an infinite sequence of independent stationary trajectories for both experiments, extending short trajectories as needed. When the count is at most $k$, the first $k$ full $m$-observation paths contain all the truncated visits. The bounds $r\ge m/16$ and $b_r\le2b_m$ prove \eqref{eq:geom}.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:upper}]
+Let $s=\lceil 4b\rceil$, so $4b\le s\le6b$. If $m<2s$ then $b_m\ge bm/(b+m)\ge m/13$ and $F_m\ge b_m$. Lemma~\ref{lem:geom} proves the assertion upon increasing $A$.
+
+Suppose $m\ge2s$. Use lazy versions of the stationary walks, which can only increase the chance of failure. We first verify
+\begin{equation}\label{eq:lazyminor}
+ P_{\rm L}^s(i,j)\ge\pi_j/2\qquad(i,j\in V).
+\end{equation}
+The kernels $P_{\rm L}^t(i,j)/\pi_j-1$ are positive semidefinite with decreasing diagonal by the spectrum. For each $i$ the sum of their diagonal entries over $t\ge0$ is $2z_P(i,i)\le2b$. Thus at $t=s$ the diagonal is at most $2b/(s+1)\le1/2$. Cauchy--Schwarz controls the absolute values of the other entries, giving \eqref{eq:lazyminor}.
+
+Divide the observations of each walk into $\lfloor m/(2s)\rfloor$ full blocks of size $2s$, ignoring the remainder. From the first observation of each block, move $s$ transitions by the mixture in \eqref{eq:lazyminor}. With probability $1/2$ the endpoint is drawn independently from $\pi$. On this success retain the $s$ observations beginning there, through the last observation of the block. Use fresh independent coins and sample intervening bridges conditionally. Given the coin pattern the retained segments are independent stationary lazy walks. Indeed, at each success the endpoint and its next $s-1$ transitions can be generated from fresh randomness independent of the entire past. Later coins are independent of this segment.
+
+Except with probability $\exp(-c km/s)$ the number retained is at least $km/(16s)$ by a binomial estimate. For any such count $\ell$, $\ell s\ge km/16$, $s\lesssim b_m\le F_m$ and $F_s(P_{\rm L})\lesssim F_m$ by \eqref{eq:lazy}. With $A$ large, Lemma~\ref{lem:geom} applies to these segments with horizon $s$. Since $s+b_s(P_{\rm L})\lesssim b_m$, it bounds failure by $C\exp(-c km/b_m)$. The probability of too few successes satisfies the same estimate, proving \eqref{eq:upper}.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:lower}]
+For $n\ge3$ let $q_y(m)=\PP_\pi(T_y\ge m)$. It suffices to find one $y$ with $q_y(m)\ge\exp(-C m/b_m)$, since $p_k(m)\ge q_y(m)^k$.
+
+First let $b_m\ge8m$, and take $y$ maximizing $G_m(y,y)$. A stationary path of geometric observation count of mean $m$ hits $y$ with probability $m/(m+b_m)$. Indeed its expected number of visits is $m\pi_y$, and conditional on the first visit the remaining count of visits including that visit has mean $\pi_y G_m(y,y)$. Its length is at least $m$ with probability at least $e^{-1}$, independently of the full underlying path. Hence $1-q_y(m)\le em/(m+b_m)<1/2$, giving the claim.
+
+In the other case $b_m<8m$, we show for some $y$ that
+\begin{equation}\label{eq:avoid}
+ q_y(m)\ge\exp[-C(1+m/b)].
+\end{equation}
+If $b\ge4$, choose $y$ with $\E_\pi T_y=b$ and put $v=\lfloor b/2\rfloor$. The Markov property at $v$ and \eqref{eq:b} give $b\le v+2b q_y(v)$, so $q_y(v)\ge1/4$. If $b<4$, take $v=2$ and $y$ of least mass. Then $q_y(2)\ge1-2/n\ge1/3$. In both cases $v-1\gtrsim b$. For any $a\ge1$, reversibility at the middle observation gives
+\[
+ q_y(2a-1)=\sum_i\pi_i\PP_i(T_y\ge a)^2\ \ge\ q_y(a)^2 .
+\]
+Iterate to length $1+2^j(v-1)$, taking the least $j\ge0$ for which this is at least $m$. Monotonicity and $2^j\lesssim1+m/b$ give \eqref{eq:avoid}. Finally $b_m<8m$ and $b_m\le2b$ imply $1+m/b\le10m/b_m$. This completes the proof.
+\end{proof}
+
+\section{Comparing different numbers of walkers}\label{sec:counts}
+\begin{proof}[Proof of Theorem~\ref{th:stat}]
+For $n\ge3$ we first show that for a sufficiently large universal $B_0$,
+\begin{equation}\label{eq:tailcompare}
+ r\ge m,\qquad km\ge B_0jr
+ \quad\Longrightarrow\quad p_k(m)\lesssim p_j(r).
+\end{equation}
+When $p_j(r)>1/2$ this is immediate. Otherwise \eqref{eq:nec} and \eqref{eq:compare} give $F_m\lesssim F_r\lesssim jr$. Thus \eqref{eq:upper} applies for $B_0$ large enough, and $b_m\le2b_r$ gives
+\[
+ p_k(m)\le C e^{-c km/b_m}\le C e^{-c B_0 jr/(2b_r)}
+ \le C p_j(r)
+\]
+by \eqref{eq:lower}, increasing $B_0$ once more. This comparison controls even very small failure probabilities.
+
+For $k\ge B_0j$ let $d=\lfloor k/(B_0j)\rfloor$. Apply \eqref{eq:tailcompare} with $r=dm$ and sum over all $m\ge1$. Since $p_j$ is decreasing,
+\[
+ u_k\lesssim\sum_{m\ge1}p_j(dm)\le u_j/d\lesssim j u_j/k .
+\]
+When $j\le k<B_0j$ use $u_k\le u_j$.
+
+For $n=2$ the lower bound \eqref{eq:lower} can fail, as the deterministic flip illustrates. Instead failure means all observations have been at a single point. Thus
+\begin{equation}\label{eq:two}
+ p_k(m)=\sum_{i\in V}\pi_i^k P_{ii}^{k(m-1)},\qquad
+ u_k=\sum_{i\in V}\frac{\pi_i^k}{1-P_{ii}^k}
+\end{equation}
+with the zeroth power taken as one. For each term put $a=1-P_{ii}$. Balance gives $a\le2(1-\pi_i)$, since $\pi_i a\le1-\pi_i$ when $\pi_i\ge1/2$ and $a\le1$ otherwise. For $k\ge 2j$ the ratio of corresponding terms in $k u_k$ and $j u_j$ is at most
+\[
+ C\,\frac{k}{j}\frac{\min(1,ja)}{\min(1,ka)}
+             e^{-(k-j)a/2}
+ \ \le\ C\,\frac{ka}{\min(1,ka)}e^{-ka/4}\ \lesssim\ 1 .
+\]
+Here $1-(1-a)^k\asymp\min(1,ka)$. For smaller $k\ge j$ use monotonicity again. This proves \eqref{eq:ku} in all cases.
+
+To prove \eqref{eq:nm}, let $k_0$ be the least $k\ge1$ with $p_k(m)\le1/2$. By \eqref{eq:nec} and \eqref{eq:upper}, $k_0\asymp1+F_m/m$, since $b_m\le F_m$. Also $k_0/2\le\E N_m\le2k_0$ by the median bound and independent groups of $k_0$ paths. Equation~\eqref{eq:compare} now proves the comparison for $r\le m$.
+
+For \eqref{eq:dual} set $a=1+\lceil u_k\rceil$ and $r=1+\lceil2u_k\rceil$. Then $a\le r\le2a$. Markov's inequality gives $p_k(r)\le1/2$ and hence $\E N_r\le2k$. Apply the comparison for $a\le r$ to obtain $\E N_a\lesssim k$.
+
+Finally \eqref{eq:nec} and \eqref{eq:lower} imply the lower bound of \eqref{eq:quant}, including the trivial $k_\delta\ge1$. Taking $k$ at least a sufficiently large multiple of $1+(F_m+b_m\log(1/\delta))/m$ gives $p_k(m)\le\delta$ by \eqref{eq:upper}. This proves the matching upper bound.
+\end{proof}
+
+\section{How slow can a graph be?}\label{sec:graph}
+In the rest of the paper a graph is finite, connected, undirected and simple. Here $P$ may be its simple random walk or its half-lazy version. Let $d$ be the minimum degree, $\mathcal V$ the sum of degrees, and
+\[
+ N=\mathcal V/d=1/\min_i\pi_i,\qquad \beta=kn/N .
+\]
+The scalar $N$ is distinct from the path count $N_m$. We will prove an order-sharp answer to the extremal question in \cite[Section 6]{RSS}, and give a corresponding maximization over all graphs. The starting rule in the extremal results is independent stationarity.
+
+\begin{thm}[Regular graphs]\label{th:regular}
+For $n\ge3$ and every $k\ge1$,
+\begin{equation}\label{eq:regular}
+ \max_{\substack{|V(G)|=n\\G\ {\rm regular}}}u_k(G)
+ \ \asymp\ u_k(C_n)\ \asymp\
+ \begin{cases}
+ (n/k)^2\log^2(1+k), & k\le n\log n,\\
+ n(1-1/n)^k,& k>n\log n .
+ \end{cases}
+\end{equation}
+Here $C_n$ in a graph argument denotes the cycle. Uniformly for every regular graph and $k\ge n$,
+\[
+ 0\le u_k-p_k(1)\le C n(1-3/(2n))^k .
+\]
+\end{thm}
+
+In particular the cycle is extremal up to universal factors. For $k>n\log n$ the exponential expression in \eqref{eq:regular} is bounded by a constant times the first expression, as is seen by putting $x=k/n$ and using $n e^{-x}\le e^{-(x-\log n)}$. This gives the proposed upper bound for all $k$ with $\log(1+k)$ at the endpoint $k=1$.
+
+\begin{thm}[All connected graphs]\label{th:irregular}
+For $n\ge3$ put $V_s=(n-s)(n-s-1)+2s$ and
+\[
+ L_n(k)=\min\left\{1,\ \max_{1\le s\le n-1}s(1-1/V_s)^k\right\}.
+\]
+Then, with the maximum over all connected simple graphs,
+\begin{equation}\label{eq:irreg}
+ \max_{|V(G)|=n}u_k(G)\ \asymp\
+ \begin{cases}
+ n^3/k, & k\le n,\\
+ (n^2/k)^2\log^2(1+k/n),& n<k\le \tfrac12 n^2\log n,\\
+ L_n(k), & k>\tfrac12 n^2\log n.
+ \end{cases}
+\end{equation}
+\end{thm}
+The cut at $\tfrac12 n^2\log n$ is a convenient choice in an overlap of estimates. It has no claimed significance as an exact threshold. Long paths attached to a clique supply the first two lower bounds when the displayed values are large. Cliques with leaves supply the last one.
+
+\subsection{A lower bound for every common start}
+The other question about starting rules in \cite[Section 6]{RSS} admits a pointwise answer. We use \eqref{eq:pinned} directly here.
+\begin{prop}\label{prop:each}
+On every such graph, for every vertex $x$, integer $T\ge1$ and $k\ge1$,
+\[
+ \PP_{x^k}(C_k\le T)\lesssim\frac{kT}{n\log n},
+ \qquad \E_{x^k}C_k\gtrsim\frac{n\log n}{k}.
+\]
+\end{prop}
+\begin{proof}
+Fix $x$ and $T$. Since $\sum_i\pi_i g_x(i)=1$, at least $n/2$ vertices have $\pi_i g_x(i)\le 2/n$. Group them by dyadic intervals $[s,2s)$ of stationary mass. Because $\pi_i\ge1/n^2$ there is a group $U$ of size at least $c n/\log(2n)$. Use $a=ns$ in \eqref{eq:local}. On $U$ we have $a g_x(i)\le2$ and $h_i\le4$. Hence $\widehat c_i=h_i^2\pi_i(1+v_i)\le64a/n$.
+
+For distinct $i,j$ in $U$, testing resistance with $\1_{\{i\}}$ shows
+$\E(\widehat\eta_i-\widehat\eta_j)^2=\widehat R_{\rm eff}(i,j)\ge n/(64a)$.
+Gaussian comparison for expected maxima (Sudakov--Fernique), against independent normals of variance $n/(128a)$, gives
+\[
+ \E\max_i|\widehat\eta_i|^2\gtrsim (n/a)\log |U|
+ \gtrsim (n/a)\log n
+\]
+for sufficiently large $n$. Comparing with \eqref{eq:pinned} gives the probability bound, with zero success probability automatic. The finitely many smaller sizes follow by increasing the universal constant since $kT\ge1$. Take $T=\lceil2\E_{x^k}C_k\rceil$ and use Markov's inequality and $\E_{x^k}C_k\ge1$ for the expectation claim.
+\end{proof}
+
+\subsection{A short tree in the resistance metric}
+\begin{lem}\label{lem:tree}
+For either walk there is a spanning tree whose sum of edge lengths in the commute metric is at most $12 nN$. Moreover for every $m\in\N\cup\{\infty\}$ the metric
+$d_m(i,j)=\sqrt{\E_i^{Q_m}T_j+\E_j^{Q_m}T_i}$ admits a net of radius $r>0$ with at most $1+C nN/r^2$ points.
+\end{lem}
+\begin{proof}
+Give the original graph unit conductances, and give each edge $e$ length $a_e$ equal to the effective resistance between its endpoints. We have $a_e\le1$ and $\sum_e a_e=n-1$. Indeed the first follows by retaining just the edge, and the second follows by writing the unit Laplacian as the sum of edge difference outer products and taking the trace after multiplying by its inverse on the orthogonal complement of constants.
+
+For $0\le t\le1$ retain edges of length at most $t$. At most $2n/d$ components have size at least $d/2$. Every vertex in a smaller component has at least $d/2$ incident edges of length greater than $t$. Simplicity is used here. If $b(t)$ counts all components,
+\[
+ b(t)\le 2n/d+(4/d)\#\{e:a_e>t\}.
+\]
+Kruskal's construction takes $b(t)-1$ tree edges longer than $t$, up to ties which do not affect the integral. The tree therefore has total length at most
+\[
+ \int_0^1 (b(t)-1)\,dt\le 2n/d+(4/d)\sum_e a_e\le6n/d.
+\]
+To convert to commute time multiply by $\mathcal V$ for the simple walk or $2\mathcal V$ for the half-lazy walk. This proves the first assertion.
+
+The commute metric for $Q_m$ is at most twice the base commute metric by the form comparison in Section~\ref{sec:reset}. Commute times obey the triangle inequality by routing each hitting trip via an intermediate state. Traverse the tree in both directions. The total length in $Q_m$ commute time is at most $48nN$. Put a center at the first vertex and then whenever traversed length from the preceding center first exceeds $r^2$. Intervening vertices are within $d_m$-distance $r$ of a center. This proves the net bound.
+\end{proof}
+
+\subsection{The reset horizon controls the diameter}
+\begin{lem}\label{lem:diag}
+For $1\le m\le n^2$,
+\begin{equation}\label{eq:gmgraph}
+ \max_y G_m(y,y)\lesssim N\sqrt m .
+\end{equation}
+For $1\le m\le\infty$ and $a=\min(\sqrt m,n)$,
+\begin{equation}\label{eq:fmgraph}
+ b_m\lesssim N a,\qquad F_m\lesssim N a\log(2+n/a).
+\end{equation}
+\end{lem}
+\begin{proof}
+By \eqref{eq:Gm} the reciprocal of $G_m(y,y)$ is the minimum over $f_y=1$ of
+\begin{equation}\label{eq:min}
+ (1-1/m)\en(f)+m^{-1}\sum_i\pi_i f_i^2 .
+\end{equation}
+This is the Schur complement formula for the diagonal of an inverse. The case $m=1$ is immediate. Suppose $2\le m\le n^2$ and let $S=\{i:f_i\ge1/2\}$, $s=|S|$. For $s\ge\sqrt m$ the mass term is at least $s/(4Nm)$. Otherwise the complement is nonempty. If $s<d/2$, at least $d/2$ edges from $y$ leave $S$, giving energy at least $c/N$. If $s\ge d/2$, the shortest path from $y$ to the complement has length $\ell\le C s/d$. Indeed, closed neighborhoods around every third vertex up to index $\ell-2$ on the path are disjoint, contained in $S$, and of size at least $d+1$. The additive constant in the length estimate is absorbed by $s/d\ge1/2$. Cauchy--Schwarz along this path gives
+$\en(f)\ge 1/(8\mathcal V\ell)\gtrsim 1/(N s)$.
+This proves \eqref{eq:gmgraph} and the assertion for $b_m$ in the given range. For larger horizons use Lemma~\ref{lem:tree} and commute comparison to bound every $Q_m$ commute by $C nN$.
+
+The $d_m$-diameter is at most $C\sqrt{Na}$ by \eqref{eq:b}. We spell out the Gaussian estimate to track the logarithm. For $R=C\sqrt{Na}$ at least the diameter take nets of radii $2^{-j}R$, $j\ge0$, beginning with a singleton. By Lemma~\ref{lem:tree} they can have sizes at most $1+C'4^j n/a$. End with the full set when the scale is sufficiently small. Connect each net point to a nearest point of the previous net. For the $Q_m$ Gaussian field these differences are centered normals of standard deviation at most $2^{1-j}R$. The expected maximum absolute increment at level $j$ is bounded by
+\[
+ C\,2^{-j}R\sqrt{\log(2+4^j n/a)}
+\]
+by the Gaussian tail bound and a union bound. Sum along the chains from each vertex to the singleton, then sum the displayed bounds over $j\ge1$. Since $\sum_j2^{-j}\sqrt{j}<\infty$, the expected oscillation is at most $C R\sqrt{\log(2+n/a)}$. Equation~\eqref{eq:dlp} proves the assertion for $F_m$.
+\end{proof}
+
+\begin{prop}[Upper estimates for stationary starts]\label{prop:est}
+Every graph under consideration satisfies
+\begin{equation}\label{eq:general}
+ u_k\lesssim
+ \begin{cases}
+ nN/k,& \beta<1,\\
+ (N/k)^2\log^2(1+\beta),& \beta\ge1 .
+ \end{cases}
+\end{equation}
+For all $k\ge N$,
+\begin{equation}\label{eq:fast}
+ 0\le u_k-p_k(1)\le C n(1-3/(2N))^k .
+\end{equation}
+\end{prop}
+\begin{proof}
+Theorem~\ref{th:stat} with $j=1$ gives $u_k\lesssim nN/k$. This also proves the second estimate of \eqref{eq:general} for $1\le\beta\le B$ for any fixed absolute $B$. For $\beta>B$, put $m_0=D_0(N/k)^2\log^2(1+\beta)$ with a large absolute $D_0$. Choose $B$ large enough that $m_0\le n^2$ throughout this range. For $m_0\le m\le n^2$, $k\sqrt m/N\ge\sqrt{D_0}\log(1+\beta)$, while $\log(2+n/\sqrt m)\le C\log(1+\beta)$. Thus $km\ge A F_m$ by \eqref{eq:fmgraph} for $D_0$ large enough. This holds also for $m>n^2$ since $F_m\lesssim nN$ and $\beta>B$. By \eqref{eq:upper},
+\[
+ p_k(m)\le C e^{-c k\sqrt m/N}\qquad(m\ge m_0,\ m\ge1).
+\]
+Here $m/n\ge\sqrt m$ for $m>n^2$. There are at most $m_0$ positive integers below $m_0$, and the sum of the exponentials from one to infinity is at most their integral from zero, of order $(N/k)^2$. This proves \eqref{eq:general} without an additive rounding term.
+
+For \eqref{eq:fast} we first show $q_y(m)=\PP_\pi(T_y\ge m)\le e^{-c\sqrt m/N}$ for every $y,m$. For $m\le n^2$, the expected number $m\pi_y$ of visits in $m$ observations is at most
+\[
+ (1-q_y(m))\sum_{t=0}^{m-1}P^t(y,y)
+ \ \le\ (1-q_y(m))\,e\pi_y G_m(y,y).
+\]
+Use \eqref{eq:gmgraph}. For $m>n^2$ use the half-lazy walk on the graph, which dominates the simple walk for avoidance. Its kernel restricted off $y$ is positive semidefinite in the stationary inner product. The inverse of identity minus that kernel has row sums equal to expected hitting times, at most $C nN$ by Lemma~\ref{lem:tree}. Hence the largest eigenvalue of the restricted kernel is at most $1-c/(nN)$. Taking its $(m-1)$st power against the constant function on the restricted set gives $q_y(m)\le e^{-c'(m-1)/(nN)}$, which suffices.
+
+For $m\ge2$ the first two observations also give $q_y(m)\le1-(2-P_{yy})\pi_y\le1-3/(2N)$. For $N\ge2$, $-\log(1-3/(2N))\le3/N$ by convexity in $1/N$ and the endpoints $0,1/2$. Beyond a fixed absolute $m_1$ with $c\sqrt{m_1}\ge6$ we therefore have
+\[
+ q_y(m)^k\le (1-3/(2N))^k e^{-c k\sqrt m/(2N)}.
+\]
+For $k\ge N$ the sum of the last factors is bounded by an absolute constant. Sum over $y$ and $m\ge2$, using just the two-observation bound below $m_1$. This gives \eqref{eq:fast}.
+\end{proof}
+
+\subsection{Separated targets on a cycle or a long path}
+We give one lower bound that applies to two examples. The first is the cycle. The second consists of a clique on $\lfloor n/2\rfloor$ vertices with a path on the remaining vertices attached by one edge from its first point to a clique vertex. In this subsection put $M=n$ in the first case and $M=n^2$ in the second, and $z=kn/M$.
+
+\begin{lem}\label{lem:middle}
+In either example, for $z\ge1$ put $B=(M/k)^2\log^2(1+z)$. If $B$ exceeds an absolute constant, then $u_k\gtrsim B$. In the clique with a path, for $1\le k\le n$ one also has $u_k\gtrsim n^3/k$.
+\end{lem}
+\begin{proof}
+Work first with the simple walk. The half-lazy lower bound follows by inserting holds. Choose an arc of length at least $c_1 n$ on the cycle, or an interval of that length in the middle of the attached path. It can be chosen so every point has a two-sided ordinary path neighborhood of radius $c_2 n$, and the distance between two points in the interval is their path distance. Here and below we may assume $n$ sufficiently large.
+
+For all targets $y$ in this interval and $1\le m\le c_3 n^2$, with $c_3$ sufficiently small,
+\begin{equation}\label{eq:localhit}
+ \PP_\pi(T_y<m)\le C\sqrt m/M.
+\end{equation}
+Indeed, use the function $(1-\operatorname{dist}(y,i)/\lceil\sqrt m\rceil)_+$ in \eqref{eq:min}. The conductance per edge and the stationary masses on its support are $O(1/M)$. There are $O(\sqrt m)$ edges with differences at most $1/\sqrt m$, so the test gives $G_m(y,y)\gtrsim M\sqrt m$. The geometric first-visit formula from the proof of \eqref{eq:lower} bounds the fixed-horizon hit probability by $em/G_m(y,y)$.
+
+Choose $m=\lfloor\varepsilon B\rfloor$, with $\varepsilon>0$ an absolute constant small enough, and assume $B\ge 2/\varepsilon$. Then $m\le c_3 n^2$ since $\log(1+z)\le z$. Put $h_y=\PP_\pi(T_y<m)$. Equation~\eqref{eq:localhit} gives $k h_y\le C\sqrt{\varepsilon}\log(1+z)$. As $z\le k$, we may enforce $h_y\le1/2$ and
+\begin{equation}\label{eq:nonhit}
+ (1-h_y)^k\ge (1+z)^{-1/4}.
+\end{equation}
+
+Take targets separated by $D_1=\lceil A_1\sqrt{m\log(1+z)}\rceil$ along the interval. Fix $A_1$ large first, then take $\varepsilon$ small enough that $D_1\le c_2 n$ for large $n$. This is possible since $\log^{3/2}(1+z)/z$ is bounded for $z\ge1$. There are at least $c n/D_1\gtrsim z/\log^{3/2}(1+z)$ targets. For distinct targets $y,y'$ the probability $h_{yy'}$ that one trajectory hits both satisfies
+\[
+ h_{yy'}\le (h_y+h_{y'})\,2 e^{-D_1^2/(2m)}.
+\]
+Indeed, after the first target the walk must first reach displacement $D_1$ in a simple path neighborhood, and the exponential maximal inequality applies. In particular $k h_{yy'}\le C$ uniformly. The probability of missing both with $k$ walkers is at most
+\[
+ (1-h_y-h_{y'}+h_{yy'})^k
+ \le (1-h_y)^k(1-h_{y'})^k\exp(4k h_{yy'}).
+\]
+If $Z$ is the number of these targets missed, \eqref{eq:nonhit} and the count give $\E Z\gtrsim1$, and the pair bound gives $\E Z^2\le\E Z+C(\E Z)^2$. Cauchy--Schwarz yields $\PP(Z>0)\gtrsim1$, proving $u_k\gtrsim m\gtrsim B$.
+
+For the clique with a path and $k\le n$, use a single central target $y$ and $v=\lfloor c_3 n^2\rfloor$. By \eqref{eq:localhit}, $q_y(v)\ge1-C/n$. Iterating the midpoint inequality in the proof of \eqref{eq:avoid} gives
+\[
+ q_y(m)\ge\exp\big(-C'(1+m/n^2)/n\big)
+\]
+for all $m\ge1$ and sufficiently large $n$. For $m=\lfloor n^3/k\rfloor$ the $k$th power is bounded below by an absolute positive constant. Thus $u_k\ge m q_y(m)^k\gtrsim n^3/k$. The bounded sizes in this assertion can be absorbed in the constants, since independent starts have positive probability of missing a point.
+\end{proof}
+
+\subsection{The initial sample and the extremal formulas}
+For a set of $s$ vertices all of stationary mass $p$, the number of these vertices missed at time zero has mean $a=s(1-p)^k$. Two different miss indicators have nonpositive covariance, since $1-2p\le (1-p)^2$. Its second moment is at most $a+a^2$. The probability at least one is missed is thus between $a/(1+a)$ and $\min(1,a)$.
+
+\begin{proof}[Proof of Theorem~\ref{th:regular}]
+Here $N=n$, so the upper bounds come from Proposition~\ref{prop:est} and the initial-sample bound with $s=n$ and $p=1/n$. For $k>n\log n$ the initial mean is at most one, giving the matching lower bound on every regular graph. For $k\le n\log n$ it is bounded below by an absolute constant, since $n(1-1/n)^{n\log n}\ge n^{-1/(n-1)}$. This handles bounded values of $(n/k)^2\log^2(1+k)$. For larger values apply Lemma~\ref{lem:middle} on the cycle with $z=k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:irregular}]
+We always have $N\le n^2$. For $k\le n$, the single-walk bound $t_*\lesssim nN$ and \eqref{eq:ku} give $u_k\lesssim n^3/k$. For $k>n$, $\beta\ge1$ and $N\log(1+kn/N)$ is increasing in $N$, so \eqref{eq:general} gives the second upper bound throughout $k>n$. Lemma~\ref{lem:middle} proves the first lower bound and the second whenever its right side exceeds an absolute constant.
+
+For any $1\le s\le n-1$, attach $s$ leaves to one vertex of a clique on $n-s$ vertices. Its degree sum is $V_s$ and the specified leaves have stationary mass $1/V_s$. The initial-sample bound gives $\max_G u_k(G)\gtrsim L_n(k)$ for every $k$. Taking $s=\lfloor n/10\rfloor$ for sufficiently large $n$ shows $L_n(k)\gtrsim1$ for $k\le \tfrac12 n^2\log n$, since $V_s\ge(3/4)n^2$ and $s(1-1/V_s)^k$ then grows at least as a positive constant times $n^{1/4}$. This covers the remaining bounded values in the second range.
+
+It remains to show the last upper bound. Let $k>\tfrac12 n^2\log n$ and assume $n$ is sufficiently large, so $k\ge n^2$. In this range \eqref{eq:general} gives $u_k\lesssim1$, since $\log(1+x)/x$ is decreasing in $x>0$. It suffices to treat the case $L_n(k)<1$.
+
+If the graph has $s\ge1$ leaves then its degree sum is at most $V_s$, because leaves cannot be adjacent for $n\ge3$. Their contribution to the union bound at time zero is at most $s(1-1/V_s)^k\le L_n(k)$. All other vertices have mass at least $2/n^2$. By \eqref{eq:fast}, their initial contribution together with all terms at $m\ge2$ is at most
+\[
+ Cn(1-3/(2n^2))^k .
+\]
+This bound also covers graphs with no leaves. To compare it to $L_n(k)$ take $s_0=\lfloor n/\log n\rfloor$. For large $n$, $1/V_{s_0}\le 6/(5n^2)$, hence
+\[
+ \frac{n(1-3/(2n^2))^k}{s_0(1-1/V_{s_0})^k}
+ \le C\log n\, e^{-3k/(10n^2)}
+ \le C\log n\, n^{-3/20}\lesssim1 .
+\]
+This proves the assertion. For the finitely many smaller $n$ the only unbounded parameter is $k$. Every graph has $N\le V_1$, using the leaf bound when there are leaves and $N\le n(n-1)/2$ otherwise. Thus \eqref{eq:fast} and the initial union bound give $u_k\lesssim n(1-1/V_1)^k$ for $k\ge N$, which suffices since these $n$ are bounded. The remaining finitely many positive ratios are absorbed in the constants.
+\end{proof}
+
+
+\section{Sharpness and checks on the conventions}
+We give short proofs of the two extremal orders for $2\le k\le n$. They also show that the stronger common-start estimate and the full tuple estimate have the intended directions.
+
+\paragraph{Complete graph.}
+For the simple walk on $K_n$, the number of unvisited vertices drops from $j$ to $j-1$ with probability $j/(n-1)$ per step while $j$ remain. Thus $t_*=(n-1)\sum_{j=1}^{n-1}1/j$. A specified vertex is missed through $t$ steps by $k$ walks with probability at most $(1-1/(n-1))^{kt}$ from every tuple. A union bound at $t=\lceil (n-1)\log(2n)/k\rceil$ and repetition of blocks show $\widetilde w_k\lesssim n\log n/k$. Together with \eqref{eq:linear} this gives speedup of order $k$.
+
+\paragraph{Cycle.}
+For the simple walk on the cycle of length $n\ge3$, lift to the simple symmetric walk on $\Z$. Exiting $(-n,n)$ guarantees coverage, so $t_*\le n^2$ by the elementary exit-time formula. From a common start a specified opposite vertex requires absolute displacement at least $a=\lfloor n/2\rfloor$ of one lifted walk. The exponential maximal inequality gives, for integer $t\ge1$,
+\[
+ \PP_{x^k}(C_k\le t)\le 2k\exp(-a^2/(2t)).
+\]
+For example, apply the nonnegative supermartingale $\exp(\theta S_s-s\theta^2/2)$ to the lifted walk $S_s$ and to its negative, taking $\theta=a/t$. At $t=\lfloor a^2/(2\log(4k))\rfloor$ the probability is at most $1/2$ (also for $t=0$). Hence $w_k\ge (t+1)/2\gtrsim n^2/\log(1+k)$. With \eqref{eq:log} this gives speedup of order $\log(1+k)$.
+
+\paragraph{Why the two starting rules differ.}
+On $P=\Pi$ with the uniform law on two points, $u_k=2^{1-k}/(1-2^{-k})$ by \eqref{eq:two}, whereas $w_k=1/(1-2^{-k})$. Thus replacing the shared start in \eqref{eq:linear} by independent draws would give a false assertion. The same example explains the need to sum the tails in \eqref{eq:p} starting at one.
+
+\clearpage
+\section*{Proof audit and reproducibility}
+\noindent The accompanying archive has two deterministic programs. Both use exact rational arithmetic and only the Python standard library. The main audit includes every labeled connected graph on two to four vertices with two choices of conductances, plus five additional networks. The graph audit enumerates connected simple graphs up to isomorphism through five vertices, testing each walk with and without added laziness.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity checked & Count\\
+\midrule
+Reversible networks in the main audit & 91\\
+Network and horizon pairs in that audit & 364\\
+Active choices of starting point and weight & 903\\
+Prefixes after summing all admissible suffixes & 200,711\\
+Hitting-transform and edge-sum identities & 1,059\\
+Independent two-walk checks using visited sets & 637\\
+Connected graph types in the graph audit & 30\\
+Graph, holding rule and square horizon triples & 274\\
+Fixed and geometric hit-probability comparisons & 1,286\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The main check for Lemma~\ref{lem:select} forms the augmented transition matrix directly and sums the return part of every permitted suffix by matrix inversion. It compares each surviving prefix weight with its prescribed $P$-walk weight. The test for \eqref{eq:A} checks a positive semidefinite matrix inequality on the full finite function space. The second program checks the resistance tree construction, the diagonal estimate and volume constraints. The archive gives the instance definitions and tables.
+
+\paragraph{AI-Assistance Disclosure.}
+Proof exploration, manuscript drafting, multi-role internal mathematical auditing, verification scripting, and \LaTeX{} typesetting were conducted with AI assistance (OpenAI Astra 6.3). All theorems and proofs in this paper are unconditional and do not rely on numerical or symbolic computation; the accompanying verification archive is provided solely as an independent sanity check on finite identities and instances. Independent human peer review and formal historical priority remain unestablished.
+
+\begin{thebibliography}{9}
+\bibitem{AA}
+N.~Alon, C.~Avin, M.~Kouck\'y, G.~Kozma, Z.~Lotker and M.~R.~Tuttle.
+\emph{Many random walks are faster than one}.
+Combinatorics, Probability and Computing \textbf{20} (2011), 481--502.
+\href{https://doi.org/10.1017/S0963548311000125}{Journal version}.
+Numbering here follows \href{https://arxiv.org/abs/0705.0467v2}{arXiv:0705.0467v2}, Definition 2 and Conjectures 10--11.
+
+\bibitem{DLP}
+J.~Ding, J.~R.~Lee and Y.~Peres.
+\emph{Cover times, blanket times, and majorizing measures}.
+Annals of Mathematics \textbf{175} (2012), 1409--1471.
+\href{https://annals.math.princeton.edu/wp-content/uploads/annals-v175-n3-p08-p.pdf}{Theorem 1.9 and the Gaussian majorizing-measures characterization}.
+
+\bibitem{ES}
+R.~Els\"asser and T.~Sauerwald.
+\emph{Tight bounds for the cover time of multiple random walks}.
+Theoretical Computer Science \textbf{412} (2011), 2623--2641.
+\href{https://doi.org/10.1016/j.tcs.2010.08.010}{Journal version}.
+
+\bibitem{HS}
+J.~Hermon and P.~Sousi.
+\emph{Covering a graph with independent walks}.
+\href{https://arxiv.org/abs/2104.00665v3}{arXiv:2104.00665v3}, 29 October 2025.
+See Theorem 1.2, Conjectures 1.1, 1.9 and 1.10, and the geometric trajectory construction in Sections 3--4.
+
+\bibitem{RSS}
+N.~Rivera, T.~Sauerwald and J.~Sylvester.
+\emph{Multiple random walks on graphs: mixing few to cover many}.
+Combinatorics, Probability and Computing \textbf{32} (2023), 594--637.
+\href{https://doi.org/10.1017/S0963548322000372}{Journal version}, especially Sections 3, 5 and 6.
+\end{thebibliography}
+\end{document}
